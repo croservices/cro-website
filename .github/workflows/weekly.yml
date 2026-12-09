@@ -1,0 +1,24 @@
+name: Weekly Container Build
+
+# Rebuilds main on a schedule so the image picks up base image
+# (rakudo-star) and apt/zef dependency updates even when the site
+# itself hasn't changed.
+on:
+  schedule:
+    # Mondays at 06:00 UTC
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  build_and_push:
+    runs-on: ubuntu-latest
+    env:
+      QUAY_USERNAME: chroot.club+cro_robot_rw
+      QUAY_PASSWORD: ${{ secrets.QUAY_PASSWORD }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          ref: main
+      - name: Build and push container
+        run: ./scripts/cibuild.sh container
